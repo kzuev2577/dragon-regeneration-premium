@@ -9,7 +9,7 @@
 :root{--bg:#0c0a16;--s1:#14111f;--s2:#1d1930;--line:#2a2540;--ink:#ece9f6;--mute:#928caa;--teal:#2fd6c6;--vio:#8b5cf6;--red:#ef5b6b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Rubik,system-ui,sans-serif;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
-h1,h2,h3,.brand,.price{font-family:"Pixelify Sans",Rubik,system-ui,sans-serif;margin:0}
+h1,h2,h3,.brand{font-family:"Pixelify Sans",Rubik,system-ui,sans-serif;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:20px;padding:0 16px}
@@ -39,7 +39,8 @@ h2.sec{font-size:20px;margin:24px 0 12px}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}.card:hover{border-color:var(--vio);transform:translateY(-2px)}
 .pic{height:92px;display:flex;align-items:flex-end;padding:10px}.tag{font-size:12px;background:rgba(0,0,0,.6);padding:2px 9px;border-radius:99px}
 .cb{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}.cb h3{font-size:17px}.cb p{margin:0;color:var(--mute);font-size:14px;flex:1;overflow-wrap:anywhere}
-.price{font-size:19px;color:var(--teal)}.free{background:rgba(47,214,198,.15);padding:1px 10px;border-radius:8px}
+.price{font:600 19px Rubik,system-ui,sans-serif;color:var(--teal)}
+.price,.stat b,.nb,.st,.xp+span{font-variant-numeric:tabular-nums lining-nums}.free{background:rgba(47,214,198,.15);padding:1px 10px;border-radius:8px}
 .box{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.box h3{font-size:15px;color:var(--mute);margin-bottom:8px}
 .item{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.item:first-of-type{border-top:0}
 .st{font-size:13px;color:var(--mute)}.st.ok{color:var(--teal)}.empty{color:var(--mute);padding:10px 0}
@@ -50,7 +51,7 @@ label{display:block;color:var(--mute);font-size:14px;margin-top:10px}label>*{mar
 .prof{border:1px solid var(--line);border-radius:18px;padding:22px 16px;text-align:center;background:radial-gradient(circle at 20% 0,rgba(47,214,198,.2),transparent 50%),radial-gradient(circle at 85% 10%,rgba(139,92,246,.3),transparent 55%),var(--s1)}
 .ava{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font:700 34px "Pixelify Sans";background:var(--s2);border:3px solid var(--teal)}
 .xp{height:10px;background:var(--s2);border-radius:99px;overflow:hidden;max-width:420px;margin:10px auto 4px}.xp i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--vio));transition:width .6s}
-.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:16px}.stat b{display:block;font:700 22px "Pixelify Sans";color:var(--teal)}.stat span{font-size:12px;color:var(--mute)}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:16px}.stat b{display:block;font:600 22px Rubik,system-ui,sans-serif;color:var(--teal)}.stat span{font-size:12px;color:var(--mute)}
 .two{display:grid;gap:16px}@media(min-width:900px){.two{grid-template-columns:1fr 300px;align-items:start}}
 .chat{display:grid;gap:12px;grid-template-columns:1fr;min-height:60vh}
 @media(min-width:900px){.chat{grid-template-columns:260px 1fr 230px}}
@@ -80,7 +81,7 @@ label{display:block;color:var(--mute);font-size:14px;margin-top:10px}label>*{mar
   const load = (k, d) => { try { return JSON.parse(LS.get(k)) || d } catch (e) { return d } };
   const save = (k, v) => LS.set(k, JSON.stringify(v));
   const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-  const ME = load("dr_me", null);
+  let ME = load("dr_me", null), authP = null;
   const of = window.fetch ? window.fetch.bind(window) : null;
   window.fetch = (u, o) => {
     if (u === "/api/logout") { LS.del("dr_me"); return Promise.resolve(new Response("{}")) }
@@ -88,7 +89,7 @@ label{display:block;color:var(--mute);font-size:14px;margin-top:10px}label>*{mar
     return of(u, o);
   };
   function authUI() {
-    return new Promise(() => {
+    return new Promise(resolve => {
       const st = document.createElement("style");
       st.textContent = ".au{position:fixed;inset:0;z-index:99;background:#0c0a16;display:grid;place-items:center;padding:16px;font-family:Rubik,system-ui,sans-serif;color:#ece9f6}.au div.f{width:min(380px,100%);background:#14111f;border:1px solid #2a2540;border-radius:18px;padding:22px;display:grid;gap:10px}.au h1{margin:0;font:700 28px 'Pixelify Sans',Rubik,sans-serif}.au input{background:#0c0a16;border:1px solid #2a2540;border-radius:12px;padding:12px;color:inherit;font:inherit}.au button{border:0;border-radius:12px;padding:12px;font:600 16px Rubik,sans-serif;cursor:pointer;background:#8b5cf6;color:#fff}.au .l{background:#1d1930;border:1px solid #2a2540}.au small{color:#928caa}";
       document.head.append(st);
@@ -103,7 +104,7 @@ label{display:block;color:var(--mute);font-size:14px;margin-top:10px}label>*{mar
         name = name.trim(); if (name.length < 2) return inp.focus();
         const us = load("dr_users", []); let u = us.find(x => x.name.toLowerCase() === name.toLowerCase());
         if (!u) { u = { id: rid(), name, isOwner: us.length === 0 }; us.push(u); save("dr_users", us) }
-        save("dr_me", u); location.reload();
+        save("dr_me", u); ME = u; root.remove(); resolve();
       };
       go.onclick = () => enter(inp.value);
       inp.onkeydown = e => { if (e.key === "Enter") enter(inp.value) };
@@ -132,7 +133,7 @@ label{display:block;color:var(--mute);font-size:14px;margin-top:10px}label>*{mar
   };
   const USER = { me: async () => ME, isOwner: async () => !!ME.isOwner, canEdit: async () => !!ME.isOwner, id: async () => ME.id };
   window.addEventListener("storage", () => Object.keys(subs).forEach(c => subs[c].forEach(f => f())));
-  window.claude = { use: async n => { if (!ME) await authUI(); return n === "db" ? DB : n === "user" ? USER : null } };
+  window.claude = { use: async n => { if (!ME) { authP = authP || authUI(); await authP; authP = null } return n === "db" ? DB : n === "user" ? USER : null } };
 })();
 </script>
 <script>
@@ -288,7 +289,7 @@ function viewMe(){
    E("div",{class:"gap",style:"justify-content:center;margin-top:6px"},E("span",{class:"role"+(S.owner?" owner":"")},S.owner?"OWNER":"USER"),mine.length?E("span",{class:"role"},"Автор"):null),
    E("div",{class:"xp"},E("i",{style:"width:"+pct+"%"})),E("span",{class:"st"},"Уровень "+lvl+" · "+(300-xp%300)+" XP до следующего"),
    E("div",{class:"stats"},[["Публикаций",mine.length],["Куплено",bought.length],["Продано",sold.length],["Потрачено",rub(spent)]].map(([l,v])=>E("div",{class:"stat"},E("b",{},v),E("span",{},l)))),
-   E("div",{class:"gap",style:"justify-content:center;margin-top:16px"},E("button",{class:"btn t",onclick:()=>go("sell")},"Опубликовать мод"),S.owner?E("button",{class:"btn",onclick:()=>go("admin")},"Админ-панель"):null,E("button",{class:"btn alt",onclick:()=>fetch("/api/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(()=>location.reload())},"Выйти"))),
+   E("div",{class:"gap",style:"justify-content:center;margin-top:16px"},E("button",{class:"btn t",onclick:()=>go("sell")},"Опубликовать мод"),S.owner?E("button",{class:"btn",onclick:()=>go("admin")},"Админ-панель"):null,E("button",{class:"btn alt",onclick:()=>fetch("/api/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(()=>{S.view="home";S.chat=null;window.boot()})},"Выйти"))),
   E("h2",{class:"sec"},"Мои публикации"),
   E("div",{class:"box"},mine.length?mine.map(p=>{const pr=E("input",{type:"number",min:0,value:p.price,style:"width:100px"}),ds=E("textarea",{rows:3},p.desc);
    return E("div",{class:"item"},E("b",{},p.title),ds,E("div",{class:"mini"},pr,E("span",{class:"st"},"₽"),
@@ -345,7 +346,7 @@ function render(){
  if(!keep)window.scrollTo(0,0);
 }
 const withId=s=>s.docs.map(d=>({id:d.id,...d.data()}));
-(async()=>{
+window.boot=async()=>{
  try{
   const [user,db]=await Promise.all([claude.use("user"),claude.use("db")]);
   if(!user||!db){$("app").replaceChildren(E("p",{class:"empty"},"Не удалось войти. Обновите страницу."));return}
@@ -356,7 +357,8 @@ const withId=s=>s.docs.map(d=>({id:d.id,...d.data()}));
   db.doc("settings/main").onSnapshot(s=>{if(s.exists)S.cfg=s.data();render()});
   render();
  }catch(e){$("app").replaceChildren(E("p",{class:"empty"},"Не удалось запустить: "+e.message))}
-})();
+};
+window.boot();
 </script>
 </body>
 </html>
