@@ -328,9 +328,9 @@ function viewSell(){
   E("label",{},"Название",F("t",E("input",{maxlength:80}))),E("label",{},"Описание",F("d",E("textarea",{rows:4,maxlength:600}))),
   E("label",{},"Категория",F("c",E("select",{},E("option",{value:"addon"},CATS.addon),E("option",{value:"pack"},CATS.pack),E("option",{value:"world"},CATS.world)))),
   E("label",{},"Цена, ₽",F("p",E("input",{type:"number",min:0,step:1,value:0,inputmode:"numeric"}))),
-  E("label",{},"Файл мода (.mcaddon, .mcpack, .mcworld, .zip, до 50 МБ)",F("f",E("input",{type:"file",accept:".mcaddon,.mcpack,.mcworld,.zip"}))),E("label",{},"Или ссылка на файл (https://…)",F("l",E("input",{type:"url",placeholder:"https://"}))),
+  E("label",{},"Ссылка на файл мода: только Яндекс Диск",F("l",E("input",{type:"url",placeholder:"https://disk.yandex.ru/…"})),E("span",{class:"st"},"Загрузка файлов на сайт недоступна. Загрузите мод на Яндекс Диск, включите общий доступ по ссылке и вставьте её сюда.")),
   E("div",{style:"margin-top:14px"},E("button",{class:"btn t",onclick:()=>run(async()=>{if(!guard())return;
-   const t=f.t.value.trim(),d=f.d.value.trim();let l=f.l.value.trim();if(!t||!d)return toast("Заполните название и описание");if(l&&!/^https:\/\/\S+$/.test(l))return toast("Ссылка должна начинаться с https://");if(f.f.files[0]){const fd=new FormData();fd.append("file",f.f.files[0]);const r=await fetch("/api/upload",{method:"POST",body:fd,credentials:"same-origin"});const j=await r.json().catch(()=>({}));if(!r.ok)return toast(j.error||"Не удалось загрузить файл");l=j.path}
+   const t=f.t.value.trim(),d=f.d.value.trim();let l=f.l.value.trim();if(!t||!d)return toast("Заполните название и описание");if(l&&!/^https:\/\/(disk\.yandex\.(ru|com|by|kz|uz)|yadi\.sk)\/\S+$/i.test(l))return toast("Принимаются только ссылки Яндекс Диска (disk.yandex.ru или yadi.sk)");
    await S.db.collection("products").add({title:t,desc:d,cat:f.c.value,price:Math.max(0,Math.round(+f.p.value||0)),link:l,authorId:S.me.id,authorName:S.me.name||"Автор",created:Date.now()});toast("Опубликовано");go("catalog")})},"Опубликовать"))))}
 
 function viewRequest(){
